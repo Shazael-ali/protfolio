@@ -38,13 +38,6 @@ $this->registerJsFile(
             'deleteUrl'=> Url::to(['project/delete-project-image']),
             'initialPreviewConfig' => $model->initialConfig(),
         ],
-
-
-        // 'initialPreviewConfig' =>[
-        //     'caption'=> $model->images->file->name,
-        //      'width'=> '120px',
-        //       'key'=>$model->id,
-        // ]
       ]);
     ?>
 
