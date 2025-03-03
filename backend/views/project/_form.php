@@ -29,8 +29,8 @@ $this->registerJsFile(
     <?= $form->field($model, 'start_date')->widget(\yii\jui\DatePicker::class, []) ?>
     <?= $form->field($model, 'end_date')->widget(\yii\jui\DatePicker::class, []) ?>
 
-    <?= $form->field($model, 'imageFile')->widget(FileInput::class, [
-       'options' => ['accept' => 'image/*'],
+    <?= $form->field($model, 'imageFiles[]')->widget(FileInput::class, [
+       'options' => ['accept' => 'image/*', 'multiple' => true],
         'pluginOptions' => [
             'initialPreview'=>$model->imageAbsoulteUrls(),
             'initialPreviewAsData' => true,

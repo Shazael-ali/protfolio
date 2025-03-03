@@ -3,6 +3,10 @@
 namespace common\models;
 
 use Yii;
+use yii\web\UploadedFile;
+use yii\imagine\Image;
+
+
 
 /**
  * This is the model class for table "project".
@@ -22,7 +26,7 @@ class Project extends \yii\db\ActiveRecord
     /**
      * @var UploadedFile
      */
-    public $imageFile ;
+    public $imageFiles ;
     public static function tableName()
     {
         return 'project';
@@ -38,7 +42,7 @@ class Project extends \yii\db\ActiveRecord
             [['tech_stack', 'description'], 'string'],
             [['start_date', 'end_date'], 'safe'],
             [['name'], 'string', 'max' => 255],
-            [['imageFile'],'file','skipOnEmpty'=> false, 'extensions'=> 'png,jpeg,jpg'],
+            [['imageFiles'],'file','skipOnEmpty'=> true, 'extensions'=> 'png,jpeg,jpg' , 'maxFiles'=>10 ],
         ];
     }
 
@@ -90,23 +94,29 @@ class Project extends \yii\db\ActiveRecord
         return new ProjectQuery(get_called_class());
     }
 
-    public function saveImage() {
+    public function saveImages() {
+
         yii::$app->db->transaction(function($db){
-            $file = new File();
-            $file->name = uniqid(true). '.'.$this->imageFile->extension;
-            $file->path_url = Yii::$app->params['uploads']['project'];
-            $file->base_url = yii::$app->urlManager->createAbsoluteUrl($file->path_url);
 
-            $file->mime_type = mime_content_type($this->imageFile->tempName);
-            $file->save();
+            foreach($this->imageFiles as $imageFile){
+                $file = new File();
+                $file->name = uniqid(true) . '.' . $imageFile->extension;
+                $file->path_url = Yii::$app->params['uploads']['project'];
+                $file->base_url = yii::$app->urlManager->createAbsoluteUrl($file->path_url);
+                $file->mime_type = mime_content_type($imageFile->tempName);
+                $file->save();
 
-            $projectImage = new ProjectImage();
-            $projectImage->project_id = $this->id;
-            $projectImage->file_id = $file->id;
-            $projectImage->save();
-           if(!$this->imageFile->saveAs(Yii::$app->params['uploads']['project'] .'/'.$file->name)) {
-                $db->transaction->rollBack();
-           }
+                $projectImage = new ProjectImage();
+                $projectImage->project_id = $this->id;
+                $projectImage->file_id = $file->id;
+                $projectImage->save();
+
+                $thumbnail = Image::thumbnail($imageFile->tempName, null, 120);
+
+                if (!$thumbnail->save($file->path_url . '/' . $file->name)) {
+                    $db->transaction->rollBack();
+                }
+            }
 
         });
 
@@ -120,13 +130,10 @@ class Project extends \yii\db\ActiveRecord
         $urls = [];
 
         foreach($this->images as $image){
-
             $urls [] = $image->file->absoluteUrl();
-
-        }
+          }
 
         return $urls;
-
     }
 
     public function initialConfig() {
@@ -139,7 +146,9 @@ class Project extends \yii\db\ActiveRecord
         }
 
         return $configs;
+    }
 
-
+    public function loadUploadedImagesFiles(){
+        $this->imageFiles = UploadedFile::getInstances($this, 'imageFiles');
     }
 }

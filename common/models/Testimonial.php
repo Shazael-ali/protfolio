@@ -20,6 +20,7 @@ use Yii;
  */
 class Testimonial extends \yii\db\ActiveRecord
 {
+
     /**
      * {@inheritdoc}
      */
@@ -49,13 +50,13 @@ class Testimonial extends \yii\db\ActiveRecord
     public function attributeLabels()
     {
         return [
-            'id' => Yii::t('app', 'ID'),
-            'project_id' => Yii::t('app', 'Project ID'),
-            'customer_image_id' => Yii::t('app', 'Customer Image ID'),
-            'title' => Yii::t('app', 'Title'),
-            'customer_name' => Yii::t('app', 'Customer Name'),
-            'review' => Yii::t('app', 'Review'),
-            'rating' => Yii::t('app', 'Rating'),
+            'id' => 'ID',
+            'project_id' => 'Project ID',
+            'customer_image_id' => 'Customer Image ID',
+            'title' => 'Title',
+            'customer_name' => 'Customer Name',
+            'review' => 'Review',
+            'rating' => 'Rating',
         ];
     }
 
@@ -78,4 +79,5 @@ class Testimonial extends \yii\db\ActiveRecord
     {
         return $this->hasOne(Project::class, ['id' => 'project_id']);
     }
+
 }

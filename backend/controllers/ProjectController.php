@@ -56,9 +56,9 @@ class ProjectController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post())) {
-                $model->imageFile = UploadedFile::getInstance($model,'imageFile');
+                $model->loadUploadedImagesFiles();
               if ($model->save()){
-                $model->saveImage();
+                $model->saveImages();
                     Yii::$app->session->setFlash('success', 'sucessfuly created');
                     return $this->redirect(['view', 'id' => $model->id]);
 
@@ -80,9 +80,9 @@ class ProjectController extends Controller
         $model = $this->findModel($id);
 
         if ($this->request->isPost && $model->load($this->request->post()) ) {
-            $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
+            $model->loadUploadedImagesFiles();
             if($model->save()){
-                $model->saveImage();
+                $model->saveImages();
                 Yii::$app->session->setFlash('success', 'sucessfuly updated');
                 return $this->redirect(['view', 'id' => $model->id]);
             }
@@ -112,8 +112,6 @@ class ProjectController extends Controller
         return json_encode(['error'=>true]);
 
     }
-
-
 
 
     protected function findModel($id)

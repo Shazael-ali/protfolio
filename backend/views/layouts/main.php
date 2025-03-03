@@ -47,7 +47,8 @@ AppAsset::register($this);
         echo Html::tag('div',Html::a('Login',['/site/login'],['class' => ['btn btn-link login text-decoration-none']]),['class' => ['d-flex']]);
     } else {
         $menuItems = [
-            ['label' => yii::t('app','Projects'),'url' => ['/project/index']]
+            ['label' => yii::t('app','Projects'),'url' => ['/project/index']],
+            ['label' => yii::t('app', 'Testimonial'), 'url' => ['/testimonial/index']]
         ];
             echo Nav::widget([
         'options' => ['class' => 'navbar-nav  mb-2 mb-md-0'],
