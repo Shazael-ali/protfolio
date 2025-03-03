@@ -38,7 +38,7 @@ class Project extends \yii\db\ActiveRecord
             [['tech_stack', 'description'], 'string'],
             [['start_date', 'end_date'], 'safe'],
             [['name'], 'string', 'max' => 255],
-            [['imageFile'],'file','skipOnEmpty'=> false, 'extensions'=>'png,jepg,jpg'],
+            [['imageFile'],'file','skipOnEmpty'=> false, 'extensions'=> 'png,jpeg,jpg'],
         ];
     }
 
@@ -66,6 +66,10 @@ class Project extends \yii\db\ActiveRecord
     {
         return $this->hasMany(ProjectImage::class, ['project_id' => 'id']);
     }
+    public function getImages(){
+
+        return $this->hasMany(ProjectImage::class, ['project_id'=> 'id']);
+    }
 
     /**
      * Gets query for [[Testimonials]].
@@ -90,7 +94,9 @@ class Project extends \yii\db\ActiveRecord
         yii::$app->db->transaction(function($db){
             $file = new File();
             $file->name = uniqid(true). '.'.$this->imageFile->extension;
-            $file->base_url = yii::$app->urlManager->createAbsoluteUrl(Yii::$app->params['uploads']['project']);
+            $file->path_url = Yii::$app->params['uploads']['project'];
+            $file->base_url = yii::$app->urlManager->createAbsoluteUrl($file->path_url);
+
             $file->mime_type = mime_content_type($this->imageFile->tempName);
             $file->save();
 
@@ -105,7 +111,35 @@ class Project extends \yii\db\ActiveRecord
         });
 
     }
+
     public function hasImages(){
         return \count($this->projectImages) > 0;
+    }
+
+    public function imageAbsoulteUrls(){
+        $urls = [];
+
+        foreach($this->images as $image){
+
+            $urls [] = $image->file->absoluteUrl();
+
+        }
+
+        return $urls;
+
+    }
+
+    public function initialConfig() {
+        $configs = [] ;
+        foreach ($this->images as $image){
+
+            $configs[] =  [
+                'key'=> $image->id
+            ];
+        }
+
+        return $configs;
+
+
     }
 }

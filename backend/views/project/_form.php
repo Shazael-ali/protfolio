@@ -1,7 +1,9 @@
 <?php
 
 use kartik\editors\Summernote;
+use kartik\file\FileInput;
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\widgets\ActiveForm;
 
 /** @var yii\web\View $this */
@@ -26,28 +28,24 @@ $this->registerJsFile(
 
     <?= $form->field($model, 'start_date')->widget(\yii\jui\DatePicker::class, []) ?>
     <?= $form->field($model, 'end_date')->widget(\yii\jui\DatePicker::class, []) ?>
-    <div class='d-flex flex-wrap'>
-        <?php foreach ($model->projectImages as $image):
-        ?>
-            <div id='project-form__image-container-<?= $image->id ?>' class='me-3'>
-                <?= Html::img($image->file->absoluteUrl(), ['alt' => 'project Image', 'width' => '200', 'height' => '200', 'class' => 'project-view__image']) ?>
 
-                <?= Html::button(Yii::t('app', 'Delete'), ['class' => 'btn btn-danger btn-delete-project', 'data-project-image-id' => $image->id]) ?>
+    <?= $form->field($model, 'imageFile')->widget(FileInput::class, [
+       'options' => ['accept' => 'image/*'],
+        'pluginOptions' => [
+            'initialPreview'=>$model->imageAbsoulteUrls(),
+            'initialPreviewAsData' => true,
+            'showUpload' => false,
+            'deleteUrl'=> Url::to(['project/delete-project-image']),
+            'initialPreviewConfig' => $model->initialConfig(),
+        ],
 
-                <div id='project-form__image-error-message-<?= $image->id ?>'></div>
-            </div>
 
-        <?php endforeach; ?>
-    </div>
-
-    <?= $form->field($model, 'imageFile')->fileInput() ?>
-
-    <?php
-    //$form->field($model, 'end_date')->widget(\yii\jui\DatePicker::class, [
-    // 'options' => [
-    //     'readonly' => true
-    // ],
-    // ])
+        // 'initialPreviewConfig' =>[
+        //     'caption'=> $model->images->file->name,
+        //      'width'=> '120px',
+        //       'key'=>$model->id,
+        // ]
+      ]);
     ?>
 
     <div class="form-group">

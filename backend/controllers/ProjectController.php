@@ -100,15 +100,16 @@ class ProjectController extends Controller
         return $this->redirect(['index']);
     }
 
+    // delete unique image
     public function actionDeleteProjectImage(){
-        $image = ProjectImage::findOne($this->request->post('id'));
+        $image = ProjectImage::findOne($this->request->post('key'));
         if(!$image){
             throw new NotFoundHttpException();
         }
-        if($image->file->delete()){
-            $path =  Yii::$app->params['uploads']['project']. '/'.$image->file->name;
-            unlink($path);
+        if ($image->file->delete()) {
+            return \json_encode(null);
         }
+        return json_encode(['error'=>true]);
 
     }
 
