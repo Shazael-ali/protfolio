@@ -1,0 +1,126 @@
+<?php
+
+namespace backend\controllers;
+
+use backend\models\ProjectSearch as ModelsProjectSearch;
+use common\models\Project;
+use common\models\ProjectImage;
+use Yii;
+use yii\web\Controller;
+use yii\web\NotFoundHttpException;
+use yii\filters\VerbFilter;
+use yii\web\UploadedFile;
+
+class ProjectController extends Controller
+{
+
+    public function behaviors()
+    {
+        return array_merge(
+            parent::behaviors(),
+            [
+                'verbs' => [
+                    'class' => VerbFilter::class,
+                    'actions' => [
+                        'delete' => ['POST'],
+                        'delete-project-image' => ['POST'],
+                    ],
+                ],
+            ]
+        );
+    }
+
+    public function actionIndex()
+    {
+        $searchModel = new ModelsProjectSearch();
+        $dataProvider = $searchModel->search($this->request->queryParams);
+
+        return $this->render('index', [
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
+        ]);
+    }
+
+
+    public function actionView($id)
+    {
+        return $this->render('view', [
+            'model' => $this->findModel($id),
+        ]);
+    }
+
+
+    public function actionCreate()
+    {
+        $model = new Project();
+
+        if ($this->request->isPost) {
+            if ($model->load($this->request->post())) {
+                $model->imageFile = UploadedFile::getInstance($model,'imageFile');
+              if ($model->save()){
+                $model->saveImage();
+                    Yii::$app->session->setFlash('success', 'sucessfuly created');
+                    return $this->redirect(['view', 'id' => $model->id]);
+
+              }
+
+            }
+        } else {
+            $model->loadDefaultValues();
+        }
+
+        return $this->render('create', [
+            'model' => $model,
+        ]);
+    }
+
+
+    public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+
+        if ($this->request->isPost && $model->load($this->request->post()) ) {
+            $model->imageFile = UploadedFile::getInstance($model, 'imageFile');
+            if($model->save()){
+                $model->saveImage();
+                Yii::$app->session->setFlash('success', 'sucessfuly updated');
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
+        }
+        return $this->render('update', [
+            'model' => $model,
+        ]);
+    }
+
+
+    public function actionDelete($id)
+    {
+        $this->findModel($id)->delete();
+        Yii::$app->session->setFlash('danger', 'Sucessfuly Deleted ');
+        return $this->redirect(['index']);
+    }
+
+    public function actionDeleteProjectImage(){
+        $image = ProjectImage::findOne($this->request->post('id'));
+        if(!$image){
+            throw new NotFoundHttpException();
+        }
+        if($image->file->delete()){
+            $path =  Yii::$app->params['uploads']['project']. '/'.$image->file->name;
+            unlink($path);
+        }
+
+    }
+
+
+
+
+    protected function findModel($id)
+    {
+        if (($model = Project::findOne(['id' => $id])) !== null) {
+            return $model;
+        }
+
+        throw new NotFoundHttpException(Yii::t('app', 'The requested page does not exist.'));
+    }
+}
