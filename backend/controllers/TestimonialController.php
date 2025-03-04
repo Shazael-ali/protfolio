@@ -4,6 +4,7 @@ namespace backend\controllers;
 
 use common\models\Testimonial;
 use backend\models\TestimonialSearch;
+use common\models\File;
 use common\models\Project;
 use Yii;
 use yii\web\Controller;
@@ -28,6 +29,7 @@ class TestimonialController extends Controller
                     'class' => VerbFilter::className(),
                     'actions' => [
                         'delete' => ['POST'],
+                        'delete-customer-image' => ['POST'],
                     ],
                 ],
             ]
@@ -73,8 +75,11 @@ class TestimonialController extends Controller
         $model = new Testimonial();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+            if ($model->load($this->request->post())) {
+                $model->uploadImageFile();
+                if($model->saveImage() && $model->save()){
+                    return $this->redirect(['view', 'id' => $model->id]);
+                }
             }
         } else {
             $model->loadDefaultValues();
@@ -97,8 +102,11 @@ class TestimonialController extends Controller
     {
         $model = $this->findModel($id);
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            $model->uploadImageFile();
+            if( $model->saveImage()&& $model->save()){
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
         }
 
         return $this->render('update', [
@@ -119,6 +127,15 @@ class TestimonialController extends Controller
         $this->findModel($id)->delete();
 
         return $this->redirect(['index']);
+    }
+
+    public function actionDeleteCustomerImage(){
+        $file = File::findOne($this->request->post('key'));
+        if($file){
+            return \json_encode(null);
+        }
+        return json_encode(['error'=> true]);
+
     }
 
     /**

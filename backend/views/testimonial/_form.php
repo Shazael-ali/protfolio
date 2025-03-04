@@ -1,6 +1,8 @@
 <?php
 
+use kartik\file\FileInput;
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\widgets\ActiveForm;
 
 /** @var yii\web\View $this */
@@ -14,9 +16,18 @@ use yii\widgets\ActiveForm;
     <?php $form = ActiveForm::begin(); ?>
 
     <?= $form->field($model, 'project_id')->dropDownList($projects,['prompt'=> Yii::t('app','Select a project')]) ?>
+    <?= $form->field($model,'imageFile')->widget(FileInput::class,[
 
-    <?= $form->field($model, 'customer_image_id')->textInput() ?>
+        'options' => ['accept' => 'image/*'],
+        'pluginOptions' => [
+            'initialPreview' => $model->imageAbsoulteUrl(),
+            'initialPreviewAsData' => true,
+            'initialPreviewConfig'=>$model->imageConfig(),
+            'showUpload' =>false,
+            'deleteUrl' => Url::to(['testimonial/delete-customer-image'])
+        ],
 
+    ])?>
     <?= $form->field($model, 'title')->textInput(['maxlength' => true]) ?>
 
     <?= $form->field($model, 'customer_name')->textInput(['maxlength' => true]) ?>

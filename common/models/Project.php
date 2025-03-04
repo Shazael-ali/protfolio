@@ -101,7 +101,7 @@ class Project extends \yii\db\ActiveRecord
             foreach($this->imageFiles as $imageFile){
                 $file = new File();
                 $file->name = uniqid(true) . '.' . $imageFile->extension;
-                $file->path_url = Yii::$app->params['uploads']['project'];
+                $file->path_url = Yii::$app->params['uploads']['projects'];
                 $file->base_url = yii::$app->urlManager->createAbsoluteUrl($file->path_url);
                 $file->mime_type = mime_content_type($imageFile->tempName);
                 $file->save();

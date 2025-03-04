@@ -2,7 +2,8 @@
 return [
     'adminEmail' => 'admin@example.com',
     'uploads' => [
-        'project'=> 'uploads/projects'
+        'projects'=> 'uploads/projects',
+        'testmonials' => 'uploads/testmonials'
     ]
 
 ];

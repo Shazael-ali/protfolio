@@ -31,7 +31,18 @@ $this->params['breadcrumbs'][] = $this->title;
         'attributes' => [
             'id',
             'project_id',
-            'customer_image_id',
+            [
+                'label'=> Yii::t('app','Image'),
+                 'format'=>'raw',
+                 'value'=> function($model){
+                   if(!$model->customerImage){
+                    return null;
+                   }
+                   return  Html::img($model->customerImage->absoluteUrl(), ['alt' => 'testimonial Images', 'width' => '150', 'height' => '150', 'class' => 'testimonial-view__image']);
+
+                 }
+            ]
+            ,
             'title',
             'customer_name',
             'review:ntext',

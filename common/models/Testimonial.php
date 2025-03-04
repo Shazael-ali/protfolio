@@ -3,6 +3,8 @@
 namespace common\models;
 
 use Yii;
+use yii\web\UploadedFile;
+use yii\imagine\Image;
 
 /**
  * This is the model class for table "testimonial".
@@ -24,6 +26,7 @@ class Testimonial extends \yii\db\ActiveRecord
     /**
      * {@inheritdoc}
      */
+    public $imageFile;
     public static function tableName()
     {
         return 'testimonial';
@@ -39,24 +42,27 @@ class Testimonial extends \yii\db\ActiveRecord
             [['project_id', 'customer_image_id', 'rating'], 'integer'],
             [['review'], 'string'],
             [['title', 'customer_name'], 'string', 'max' => 255],
-            [['customer_image_id'], 'exist', 'skipOnError' => true, 'targetClass' => File::class, 'targetAttribute' => ['customer_image_id' => 'id']],
+            // [['customer_image_id'], 'exist', 'skipOnError' => true, 'targetClass' => File::class, 'targetAttribute' => ['customer_image_id' => 'id']],
             [['project_id'], 'exist', 'skipOnError' => true, 'targetClass' => Project::class, 'targetAttribute' => ['project_id' => 'id']],
+            [['imageFile'],'file','skipOnEmpty' => true ,'extensions'=> 'png,jpeg,jpg'],
         ];
     }
 
     /**
      * {@inheritdoc}
      */
+
+
     public function attributeLabels()
     {
         return [
-            'id' => 'ID',
-            'project_id' => 'Project ID',
-            'customer_image_id' => 'Customer Image ID',
-            'title' => 'Title',
-            'customer_name' => 'Customer Name',
-            'review' => 'Review',
-            'rating' => 'Rating',
+            'id' => Yii::t('app', 'ID'),
+            'project_id' => Yii::t('app', 'Project ID'),
+            'customer_image_id' => Yii::t('app', 'Customer Image ID'),
+            'title' => Yii::t('app', 'Title'),
+            'customer_name' => Yii::t('app', 'Customer Name'),
+            'rating' => Yii::t('app', 'Rating'),
+            'imageFile' => Yii::t('app','Image')
         ];
     }
 
@@ -80,4 +86,50 @@ class Testimonial extends \yii\db\ActiveRecord
         return $this->hasOne(Project::class, ['id' => 'project_id']);
     }
 
+    public function uploadImageFile(){
+       $this->imageFile = UploadedFile::getInstance($this,'imageFile');
+    }
+    public function saveImage() {
+
+        $db = Yii::$app->db;
+        $transaction = $db->beginTransaction();
+
+        try{
+            $file = new file;
+            $file->name = \uniqid(true) . '.' . $this->imageFile->extension;
+            $file->path_url = Yii::$app->params['uploads']['testmonials'];
+            $file->base_url = Yii::$app->urlManager->createAbsoluteUrl($file->path_url);
+            $file->mime_type = \mime_content_type($this->imageFile->tempName);
+            $file->save();
+
+            $this->customer_image_id = $file->id ;
+
+             $thumbnail = Image::thumbnail($this->imageFile->tempName, 120, 120);
+            if (!$thumbnail->save($file->path_url . '/' . $file->name)) {
+                $this->addError('imageFile',Yii::t('app', 'Failed to save image'));
+                return false;
+            }
+            $transaction->commit();
+        }
+        catch(\Exception $e){
+            $transaction->rollBack();
+            $this->addError('imageFile',Yii::t('app','Failed to save image') .'['. $e->getMessage(). ']' );
+            return false;
+
+        } catch (\Throwable $e) {
+            $transaction->rollBack();
+            $this->addError('imageFile', Yii::t('app', 'Failed to save image') . '[' . $e->getMessage() . ']');
+            return false;
+        }
+
+        return true;
+    }
+
+    public function imageAbsoulteUrl() {
+
+       return $this->customerImage ? $this->customerImage->absoluteUrl() :[];
+    }
+    public function imageConfig() {
+      return $this->customerImage ?  [['key'=>$this->customerImage->id]] : [];
+    }
 }
