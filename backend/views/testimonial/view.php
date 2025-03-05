@@ -32,6 +32,15 @@ $this->params['breadcrumbs'][] = $this->title;
             'id',
             'project_id',
             [
+                'attribute' => 'project_id',
+                'format' => 'raw',
+                'value' => function ($model){
+                    /** @var $model \common\models\testimonial */
+                    return html::a($model->project->name , ['project/view', 'id'=>$model->project_id ]);
+
+                }
+            ],
+            [
                 'label'=> Yii::t('app','Image'),
                  'format'=>'raw',
                  'value'=> function($model){

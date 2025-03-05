@@ -82,6 +82,7 @@ class File extends \yii\db\ActiveRecord
      */
     public function afterDelete(){
       parent::afterDelete();
+
       unlink($this->path_url .'/'. $this->name);
     }
 

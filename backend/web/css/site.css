@@ -96,3 +96,7 @@ a.desc:after {
 	display: block;
 	margin: 10px 0;
 }
+.testimonial-index__image {
+	width: 100px;
+	height: 100px;
+}

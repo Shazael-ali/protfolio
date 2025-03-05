@@ -49,6 +49,7 @@ class TestimonialController extends Controller
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'projects'=> ArrayHelper::map(project::find()->all(),'id', 'name')
         ]);
     }
 
@@ -82,6 +83,7 @@ class TestimonialController extends Controller
                 }
             }
         } else {
+            $model->project_id = $this->request->get('project_id');
             $model->loadDefaultValues();
         }
 
@@ -131,7 +133,7 @@ class TestimonialController extends Controller
 
     public function actionDeleteCustomerImage(){
         $file = File::findOne($this->request->post('key'));
-        if($file){
+        if($file->delete()){
             return \json_encode(null);
         }
         return json_encode(['error'=> true]);

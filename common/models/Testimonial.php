@@ -2,6 +2,8 @@
 
 namespace common\models;
 
+use Exception;
+use Throwable;
 use Yii;
 use yii\web\UploadedFile;
 use yii\imagine\Image;
@@ -38,13 +40,14 @@ class Testimonial extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['project_id', 'customer_image_id', 'title', 'customer_name', 'review', 'rating'], 'required'],
+            [['project_id', 'title', 'customer_name', 'review', 'rating'], 'required'],
             [['project_id', 'customer_image_id', 'rating'], 'integer'],
             [['review'], 'string'],
             [['title', 'customer_name'], 'string', 'max' => 255],
             // [['customer_image_id'], 'exist', 'skipOnError' => true, 'targetClass' => File::class, 'targetAttribute' => ['customer_image_id' => 'id']],
             [['project_id'], 'exist', 'skipOnError' => true, 'targetClass' => Project::class, 'targetAttribute' => ['project_id' => 'id']],
             [['imageFile'],'file','skipOnEmpty' => true ,'extensions'=> 'png,jpeg,jpg'],
+            ['rating','integer','min'=>0, 'max'=>5]
         ];
     }
 
@@ -90,38 +93,38 @@ class Testimonial extends \yii\db\ActiveRecord
        $this->imageFile = UploadedFile::getInstance($this,'imageFile');
     }
     public function saveImage() {
+        if($this->imageFile){
 
-        $db = Yii::$app->db;
-        $transaction = $db->beginTransaction();
+            $db = Yii::$app->db;
+            $transaction = $db->beginTransaction();
 
-        try{
-            $file = new file;
-            $file->name = \uniqid(true) . '.' . $this->imageFile->extension;
-            $file->path_url = Yii::$app->params['uploads']['testmonials'];
-            $file->base_url = Yii::$app->urlManager->createAbsoluteUrl($file->path_url);
-            $file->mime_type = \mime_content_type($this->imageFile->tempName);
-            $file->save();
+            try {
+                $file = new file;
+                $file->name = \uniqid(true) . '.' . $this->imageFile->extension;
+                $file->path_url = Yii::$app->params['uploads']['testmonials'];
+                $file->base_url = Yii::$app->urlManager->createAbsoluteUrl($file->path_url);
+                $file->mime_type = \mime_content_type($this->imageFile->tempName);
+                $file->save();
 
-            $this->customer_image_id = $file->id ;
+                $this->customer_image_id = $file->id;
 
-             $thumbnail = Image::thumbnail($this->imageFile->tempName, 120, 120);
-            if (!$thumbnail->save($file->path_url . '/' . $file->name)) {
-                $this->addError('imageFile',Yii::t('app', 'Failed to save image'));
+                $thumbnail = Image::thumbnail($this->imageFile->tempName, 120, 120);
+                if (!$thumbnail->save($file->path_url . '/' . $file->name)) {
+                    $this->addError('imageFile', Yii::t('app', 'Failed to save image'));
+                    return false;
+                }
+                $transaction->commit();
+            } catch (\Exception $e) {
+                $transaction->rollBack();
+                $this->addError('imageFile', Yii::t('app', 'Failed to save image') . '[' . $e->getMessage() . ']');
+                return false;
+            } catch (\Throwable $e) {
+                $transaction->rollBack();
+                $this->addError('imageFile', Yii::t('app', 'Failed to save image') . '[' . $e->getMessage() . ']');
                 return false;
             }
-            $transaction->commit();
-        }
-        catch(\Exception $e){
-            $transaction->rollBack();
-            $this->addError('imageFile',Yii::t('app','Failed to save image') .'['. $e->getMessage(). ']' );
-            return false;
 
-        } catch (\Throwable $e) {
-            $transaction->rollBack();
-            $this->addError('imageFile', Yii::t('app', 'Failed to save image') . '[' . $e->getMessage() . ']');
-            return false;
         }
-
         return true;
     }
 
@@ -129,7 +132,68 @@ class Testimonial extends \yii\db\ActiveRecord
 
        return $this->customerImage ? $this->customerImage->absoluteUrl() :[];
     }
+
     public function imageConfig() {
       return $this->customerImage ?  [['key'=>$this->customerImage->id]] : [];
+    }
+
+    // public function afterDelete()
+    // {
+    //     $db = Yii::$app->db;
+    //     $transaction = $db->beginTransaction();
+
+    //     try{
+    //         parent::afterDeleteInternal();
+    //         $this->customerImage->deleteInternal();
+    //         var_dump($this->customerImage->deleteInternal());
+    //         exit;
+    //         $transaction->commit();
+    //         return true;
+    //     }
+    //     catch(Exception $e){
+    //        $transaction->rollBack();
+    //          Yii::$app->session->setFlash('danger','faild to delete image');
+    //         return false;
+    //     } catch (Throwable $e) {
+    //          $transaction->rollBack();
+    //         Yii::$app->session->setFlash('danger', 'faild to delete image');
+    //         return false;
+
+    //     }
+
+    // }
+
+    public function afterDelete()
+    {
+        parent::afterDelete(); // Call parent's afterDelete()
+
+        // Ensure the customerImage relationship exists
+        if ($this->customerImage) {
+            try {
+                // Delete the associated customerImage
+                if ($this->customerImage->delete() === false) {
+                    throw new Exception('Failed to delete customerImage.');
+                }
+
+                // Optionally, unlink the associated image file
+                $imagePath = $this->customerImage->path_url . '/' .  $this->customerImage->name;
+                if (file_exists($imagePath)) {
+                    unlink($imagePath);
+                }
+
+                Yii::$app->session->setFlash('success', 'Record and associated image deleted successfully.');
+                return true;
+            } catch (Exception $e) {
+                Yii::error('Error deleting customerImage: ' . $e->getMessage(), __METHOD__);
+                Yii::$app->session->setFlash('danger', 'Failed to delete image: ' . $e->getMessage());
+                return false;
+            } catch (Throwable $e) {
+                Yii::error('Error deleting customerImage: ' . $e->getMessage(), __METHOD__);
+                Yii::$app->session->setFlash('danger', 'Failed to delete image: ' . $e->getMessage());
+                return false;
+            }
+        }
+
+        return true;
     }
 }

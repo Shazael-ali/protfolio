@@ -25,6 +25,9 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
         ]) ?>
     </p>
+    <p>
+        <?= Html::a(Yii::t('app', 'New Testimonial'),['testimonial/create','project_id'=>$model->id],['class'=> 'btn btn-dark'])?>
+    </p>
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
