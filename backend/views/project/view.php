@@ -1,5 +1,6 @@
 <?php
 
+use common\models\Project;
 use yii\helpers\Html;
 use yii\widgets\DetailView;
 
@@ -54,6 +55,20 @@ $this->params['breadcrumbs'][] = $this->title;
             'description:raw',
             'start_date',
             'end_date',
+            [
+                'label'=> Yii::t('app','testmonials'),
+                'format'=>'raw',
+                'value'=>function(Project $model){
+                    $html = '';
+                    foreach($model->testimonials as $testimonial){
+                        $label=  '<div>' . $testimonial->title . ' | ' . $testimonial->customer_name . ' | ' . $testimonial->rating . '</div>';
+                        $html .= html::a($label,['testimonial/view', 'id'=>$testimonial->id]);
+                    }
+
+                    return $html;
+                }
+
+            ]
         ],
     ]) ?>
 
