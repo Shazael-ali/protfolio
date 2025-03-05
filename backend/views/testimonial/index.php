@@ -23,49 +23,12 @@ $this->params['breadcrumbs'][] = $this->title;
         <?= Html::a(Yii::t('app', 'Create Testimonial'), ['create'], ['class' => 'btn btn-success']) ?>
     </p>
 
-    <?php Pjax::begin(); ?>
-    <?php // echo $this->render('_search', ['model' => $searchModel]); ?>
-
-    <?= GridView::widget([
+    <?= $this->render('_gridView',[
+        'searchModel' => $searchModel,
         'dataProvider' => $dataProvider,
-        'filterModel' => $searchModel,
-        'columns' => [
+        'projects' => $projects,
+        'isProjectColumnVisible'=>true
 
-            'id',
-            [
-                'attribute'=>'project_id',
-                'filter'=> $projects,
-                'label'=> Yii::t('app', 'Project Name'),
-                'format'=>'raw',
-                 'value'=> function($model){
-                    return html::a($model->project->name,['project/view','id'=>$model->project_id]);
-                 }
-
-            ],[
-                'attribute'=>'customer_image_id',
-                 'label'=> Yii::t('app','Customer Image'),
-                  'format'=> 'raw',
-                  'value'=>function($model){
-                    if(!$model->customerImage){
-                        return null;
-                    }
-                    return  Html::img($model->customerImage->absoluteUrl(), ['alt' => 'testimonial Images', 'class' => 'testimonial-index__image']);
-                  }
-            ],
-
-            'title',
-            'customer_name',
-            //'review:ntext',
-            'rating',
-            [
-                'class' => ActionColumn::className(),
-                'urlCreator' => function ($action, Testimonial $model, $key, $index, $column) {
-                    return Url::toRoute([$action, 'id' => $model->id]);
-                 }
-            ],
-        ],
-    ]); ?>
-
-    <?php Pjax::end(); ?>
+    ]) ?>
 
 </div>

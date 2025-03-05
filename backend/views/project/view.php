@@ -55,22 +55,22 @@ $this->params['breadcrumbs'][] = $this->title;
             'description:raw',
             'start_date',
             'end_date',
-            [
-                'label'=> Yii::t('app','testmonials'),
-                'format'=>'raw',
-                'value'=>function(Project $model){
-                    $html = '';
-                    foreach($model->testimonials as $testimonial){
-                        $label=  '<div>' . $testimonial->title . ' | ' . $testimonial->customer_name . ' | ' . $testimonial->rating . '</div>';
-                        $html .= html::a($label,['testimonial/view', 'id'=>$testimonial->id]);
-                    }
 
-                    return $html;
-                }
-
-            ]
         ],
     ]) ?>
+
+    <div class='my-5'>
+        <h1>Testimonials</h1>
+    </div>
+
+    <?= $this->render('/testimonial/_gridView',[
+        'searchModel' => $searchModel,
+        'dataProvider' => $dataProvider,
+        'projects'=> $projects,
+        'isProjectColumnVisible' => false
+
+
+    ])?>
 
 
 </div>
