@@ -5,6 +5,7 @@ namespace common\models;
 use Exception;
 use Throwable;
 use Yii;
+use yii\helpers\Html;
 use yii\web\UploadedFile;
 use yii\imagine\Image;
 
@@ -113,7 +114,7 @@ class Project extends \yii\db\ActiveRecord
                 $projectImage->file_id = $file->id;
                 $projectImage->save();
 
-                $thumbnail = Image::thumbnail($imageFile->tempName, null, 120);
+                $thumbnail = Image::thumbnail($imageFile->tempName, null, 1000);
 
                 if (!$thumbnail->save($file->path_url . '/' . $file->name)) {
                     $db->transaction->rollBack();
@@ -174,5 +175,11 @@ class Project extends \yii\db\ActiveRecord
             Yii::$app->session->setFlash('danger', Yii::t('app', 'Failed to delete'));
             return false;
         }
+    }
+    public function carouselImages(){
+
+        return array_map(function($projectImages){
+            return  Html::img($projectImages->file->absoluteUrl(), ['alt'=>$projectImages->file->name, 'class'=>'project_images__carousel']);
+            },$this->images);
     }
 }

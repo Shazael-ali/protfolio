@@ -108,7 +108,7 @@ class Testimonial extends \yii\db\ActiveRecord
 
                 $this->customer_image_id = $file->id;
 
-                $thumbnail = Image::thumbnail($this->imageFile->tempName, 120, 120);
+                $thumbnail = Image::thumbnail($this->imageFile->tempName, null, 1000);
                 if (!$thumbnail->save($file->path_url . '/' . $file->name)) {
                     $this->addError('imageFile', Yii::t('app', 'Failed to save image'));
                     return false;
