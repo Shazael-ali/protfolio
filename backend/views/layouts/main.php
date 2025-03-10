@@ -47,9 +47,13 @@ AppAsset::register($this);
         echo Html::tag('div',Html::a('Login',['/site/login'],['class' => ['btn btn-link login text-decoration-none']]),['class' => ['d-flex']]);
     } else {
         $menuItems = [
-            ['label' => yii::t('app','Projects'),'url' => ['/project/index']],
-            ['label' => yii::t('app', 'Testimonial'), 'url' => ['/testimonial/index']],
-             ['label' => yii::t('app', 'Post'), 'url' => ['/blog/post']]
+            ['label' => yii::t('app','Projects'),'url' => ['/project/index'],
+              'visible'=>yii::$app->user->can('manageProjects')
+            ],
+            ['label' => yii::t('app', 'Testimonial'), 'url' => ['/testimonial/index'],
+             'visible'=> yii::$app->user->can('manageTestmonials')
+             ],
+            ['label' => yii::t('app', 'Post'), 'url' => ['/blog/post'], 'visible' => yii::$app->user->can('manageBlog')]
         ];
             echo Nav::widget([
         'options' => ['class' => 'navbar-nav  mb-2 mb-md-0'],

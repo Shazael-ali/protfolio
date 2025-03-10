@@ -16,18 +16,21 @@ $this->params['breadcrumbs'][] = $this->title;
 
     <h1><?= Html::encode($this->title) ?></h1>
 
+    <?php if (yii::$app->user->can('manageProjects')) : ?>
+        <p>
+            <?= Html::a(Yii::t('app', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
+            <?= Html::a(Yii::t('app', 'Delete'), ['delete', 'id' => $model->id], [
+                'class' => 'btn btn-danger',
+                'data' => [
+                    'confirm' => Yii::t('app', 'Are you sure you want to delete this item?'),
+                    'method' => 'post',
+                ],
+            ]) ?>
+        </p>
+    <?php endif; ?>
+
     <p>
-        <?= Html::a(Yii::t('app', 'Update'), ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a(Yii::t('app', 'Delete'), ['delete', 'id' => $model->id], [
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => Yii::t('app', 'Are you sure you want to delete this item?'),
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
-    <p>
-        <?= Html::a(Yii::t('app', 'New Testimonial'),['testimonial/create','project_id'=>$model->id],['class'=> 'btn btn-dark'])?>
+        <?= Html::a(Yii::t('app', 'New Testimonial'), ['testimonial/create', 'project_id' => $model->id], ['class' => 'btn btn-dark']) ?>
     </p>
     <?= DetailView::widget([
         'model' => $model,
@@ -46,7 +49,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     }
                     $imageHtml = '';
                     foreach ($model->projectImages as $image) {
-                        $imageHtml .= Html::img($image->file->absoluteUrl(), ['alt' => 'project Images','width'=>'150', 'height'=> '150','class'=>'project-view__image']);
+                        $imageHtml .= Html::img($image->file->absoluteUrl(), ['alt' => 'project Images', 'width' => '150', 'height' => '150', 'class' => 'project-view__image']);
                     }
                     return $imageHtml;
                 }
@@ -63,14 +66,14 @@ $this->params['breadcrumbs'][] = $this->title;
         <h1>Testimonials</h1>
     </div>
 
-    <?= $this->render('/testimonial/_gridView',[
+    <?= $this->render('/testimonial/_gridView', [
         'searchModel' => $searchModel,
         'dataProvider' => $dataProvider,
-        'projects'=> $projects,
+        'projects' => $projects,
         'isProjectColumnVisible' => false
 
 
-    ])?>
+    ]) ?>
 
 
 </div>
