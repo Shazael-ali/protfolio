@@ -35,8 +35,9 @@ AppAsset::register($this);
         ],
     ]);
     $menuItems = [
-        ['label' => 'Home', 'url' => ['/site/index']],
-        ['label' => 'Project', 'url' => ['/project']],
+        ['label' => yii::t('app', 'Home'), 'url' => ['/site/index']],
+        ['label' => yii::t('app', 'Project'), 'url' => ['/project']],
+        ['label' => yii::t('app', 'Blog') , 'url'=> ['/blog/post']]
 
     ];
 

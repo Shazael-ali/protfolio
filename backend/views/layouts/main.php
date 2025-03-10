@@ -48,7 +48,8 @@ AppAsset::register($this);
     } else {
         $menuItems = [
             ['label' => yii::t('app','Projects'),'url' => ['/project/index']],
-            ['label' => yii::t('app', 'Testimonial'), 'url' => ['/testimonial/index']]
+            ['label' => yii::t('app', 'Testimonial'), 'url' => ['/testimonial/index']],
+             ['label' => yii::t('app', 'Post'), 'url' => ['/blog/post']]
         ];
             echo Nav::widget([
         'options' => ['class' => 'navbar-nav  mb-2 mb-md-0'],
