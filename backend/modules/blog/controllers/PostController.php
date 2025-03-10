@@ -5,6 +5,7 @@ namespace backend\modules\blog\controllers;
 use common\models\Post;
 use backend\modules\blog\models\PostSearch;
 use Yii;
+use yii\filters\AccessControl;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -22,8 +23,19 @@ class PostController extends Controller
         return array_merge(
             parent::behaviors(),
             [
+
+                'access' => [
+                    'class' => AccessControl::class,
+                    'rules' => [
+                        [
+                            'allow' => true,
+                            'roles' => ['@']
+                        ]
+
+                    ]
+                ],
                 'verbs' => [
-                    'class' => VerbFilter::className(),
+                    'class' => VerbFilter::class,
                     'actions' => [
                         'delete' => ['POST'],
                     ],
